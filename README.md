@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Compare launch groups using an international designator or NORAD number. The [Alouette I and II comparison](https://coolcode.ca/orbitalcensus/launch-groups/alouette/) lists every retained record for both launches, including differently named payloads and rocket hardware. Search **RADARSAT**, **25544**, or an international designator; filters cover the complete retained catalogue, including payloads, rocket bodies and debris. **Canadian objects** is a starting search, not the only supported owner. Select an object for source fields and its CelesTrak record. A blank decay date does not establish that an object is still in Earth orbit. **Dated captures** compares matching coverage across source editions; the first capture establishes a baseline. Save capture JSON or export the filtered CSV to keep evidence, and import saved JSON or JSON.gz captures locally. Default comparisons cover identity and status; orbital measurements are optional and can vary without proving a manoeuvre.
+Enter a launch ID such as 1962-049, a full international designator or a NORAD number. Compare two groups to see their payloads, rocket bodies, debris, owner codes and decay records. Browse a group to inspect or export its members. The Alouette I and II comparison lists both launches and their companion records. You can also filter by owner or type, compare dated captures and import saved JSON locally. A blank decay date leaves an object's fate undetermined.
 <!-- /coolcode:guide -->
 
 ## How to use it
