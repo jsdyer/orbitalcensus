@@ -1,7 +1,7 @@
 {
   "id": "orbitalcensus",
   "title": "Orbital Census",
-  "description": "Explore the satellite catalogue by launch, owner and object type, and compare dated captures.",
+  "description": "Compare satellite launch groups by payloads, rocket bodies and debris, browse object records and track changes between catalogue captures.",
   "category": "field-kit",
   "tags": [
     "satellites",
@@ -17,7 +17,13 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Dated CelesTrak SATCAT records with source edition times, object fields and capture comparisons.",
+    "detail": "Dated CelesTrak SATCAT captures provide international designators, object types, owner codes and decay fields for launch comparisons.",
     "cadence": "Daily"
-  }
+  },
+  "use_cases": [
+    {
+      "title": "Compare the Alouette I and II launch groups",
+      "path": "launch-groups/alouette/"
+    }
+  ]
 }

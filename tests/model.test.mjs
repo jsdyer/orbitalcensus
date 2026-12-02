@@ -18,3 +18,33 @@ test('path validation disallows external or traversing capture filenames',()=>{a
 test('CSV quotes text and protects formula-leading names',()=>{const result=csv([record({OBJECT_NAME:'=HYPERLINK("x")'})]);assert.ok(result.includes('"\'=HYPERLINK(""x"")"'));assert.ok(result.startsWith('"NORAD_CAT_ID"'));});
 
 test('CSV protects negative-leading text but retains numeric negatives',()=>{const result=csv([record({OBJECT_NAME:'-PAYLOAD',PERIGEE:'-5'})]);assert.ok(result.includes("\"'-PAYLOAD\""));assert.ok(result.includes('\"-5\"'));});
+
+import {findLaunch} from '../web/launches.mjs';
+import {launchGroup} from '../web/model.mjs';
+
+test('launch group membership uses a complete international designator',()=>{
+  for (const piece of ['A','AB','ZZZ']) assert.equal(launchGroup('1962-049'+piece),'1962-049');
+  for (const invalid of ['', '1962-049','1962-049I','1962-049O','1962-049ABCD','1962-0490A']) {
+    assert.equal(launchGroup(invalid),'');
+  }
+});
+test('launch lookups include all member types and owners regardless of names',()=>{
+  const sample=[
+    record({NORAD_CAT_ID:'424',OBJECT_ID:'1962-049A',OWNER:'CA'}),
+    record({NORAD_CAT_ID:'426',OBJECT_ID:'1962-049B',OBJECT_TYPE:'R/B',OWNER:'US'}),
+    record({NORAD_CAT_ID:'510',OBJECT_ID:'1962-049AA',OBJECT_TYPE:'DEB',OPS_STATUS_CODE:'D',OWNER:'US'}),
+    record({NORAD_CAT_ID:'511',OBJECT_ID:'1962-049ZZZ',OBJECT_TYPE:'UNK',OWNER:'',DECAY_DATE:'2000-01-01'}),
+    record({NORAD_CAT_ID:'123456',OBJECT_ID:'1962-050A',OBJECT_NAME:'1962-049'}),
+    record({NORAD_CAT_ID:'512',OBJECT_ID:'1962-0490A'})
+  ];
+  const expected={id:'1962-049',count:4,types:{PAY:1,'R/B':1,DEB:1,UNK:1},decay:2,owners:['CA','US']};
+  for (const value of ['1962-049',' 1962-049aa ','000424']) assert.deepEqual(findLaunch(sample,value),expected);
+  assert.equal(filterRows(sample,{query:'1962-049'}).length,4);
+  assert.equal(findLaunch(sample,'123456').id,'1962-050');
+  for (const absent of ['1962-049X','1962-051','987654321','512']) {
+    assert.throws(()=>findLaunch(sample,absent),/No matching/);
+  }
+  for (const invalid of ['<script>','1962-049I','¹962-049','', '1962-0490A']) {
+    assert.throws(()=>findLaunch(sample,invalid),/Enter a launch ID/);
+  }
+});

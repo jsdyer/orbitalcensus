@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Search **RADARSAT**, **25544**, or an international designator; filters cover the complete retained catalogue, including payloads, rocket bodies and debris. **Canadian objects** is a starting search, not the only supported owner. Select an object for source fields and its CelesTrak record. A blank decay date does not establish that an object is still in Earth orbit. **Dated captures** compares matching coverage across source editions; the first capture establishes a baseline. Save capture JSON or export the filtered CSV to keep evidence, and import saved JSON or JSON.gz captures locally. Default comparisons cover identity and status; orbital measurements are optional and can vary without proving a manoeuvre.
+Compare launch groups using an international designator or NORAD number. The [Alouette I and II comparison](https://coolcode.ca/orbitalcensus/launch-groups/alouette/) lists every retained record for both launches, including differently named payloads and rocket hardware. Search **RADARSAT**, **25544**, or an international designator; filters cover the complete retained catalogue, including payloads, rocket bodies and debris. **Canadian objects** is a starting search, not the only supported owner. Select an object for source fields and its CelesTrak record. A blank decay date does not establish that an object is still in Earth orbit. **Dated captures** compares matching coverage across source editions; the first capture establishes a baseline. Save capture JSON or export the filtered CSV to keep evidence, and import saved JSON or JSON.gz captures locally. Default comparisons cover identity and status; orbital measurements are optional and can vary without proving a manoeuvre.
 <!-- /coolcode:guide -->
 
 ## How to use it
@@ -13,6 +13,14 @@ Search **RADARSAT**, **25544**, or an international designator; filters cover th
 3. Open a name to inspect all 17 retained source fields. **Decay recorded** means a nonempty `DECAY_DATE` or status `D`; **active payload** follows CelesTrak's `+`, `P`, `B`, `S`, `X` definition. This includes standby, spare and extended-mission payloads.
 4. Select a retained capture and an earlier baseline to inspect additions, absences and changed values. Comparisons use complete captures, independently of search filters. Different configured coverage cannot be compared as if it were the same population.
 5. **Save capture JSON** downloads a regular decompressed JSON receipt. **Export filtered CSV** downloads the current selection; formula-leading text is prefixed with an apostrophe for spreadsheet safety. **Import capture** accepts the receipt JSON or original `.json.gz`; imported data exists only in this tab and is not uploaded or permanently saved.
+
+## Comparing launch groups
+
+Enter a launch ID (`1962-049`), full designator (`1962-049A`), or NORAD catalogue number (`424`). Add a second identifier to compare counts by object type, reported decay and owner codes. A full designator or catalogue number must identify an actual row in the selected capture. The group uses every matching record in that capture, independent of the object-search filters. **Browse** opens the matching records with an exact launch-ID search so you can inspect, refine or export them. The action in an individual record opens its launch group.
+
+The shared URL accepts `?launch=1962-049&with=1965-098`. It opens the latest published capture. Imported files and personal search text are not included in generated links. The [Alouette worked comparison](https://coolcode.ca/orbitalcensus/launch-groups/alouette/) rebuilds from the newest retained capture and includes the source edition, complete member rows and links to CelesTrak records. The [Alouette Field Note](https://coolcode.ca/field-notes/alouette-launch-catalogue/) explains the mission context.
+
+The international designator encodes the launch year, launch number within that year and a piece code. Sharing its launch ID establishes a catalogue association. Debris may separate or be recorded later. A capture configured for a subset of owners or types may omit companions. Use the displayed coverage and edition when citing a count.
 
 ## Sources and interpretation
 

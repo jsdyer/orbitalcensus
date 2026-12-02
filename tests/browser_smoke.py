@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import json
 from datetime import datetime,timedelta
@@ -19,7 +20,7 @@ def main():
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temporary));threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch();page=browser.new_page(viewport={'width':1440,'height':1050});errors=[]
+                browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"));page=browser.new_page(viewport={'width':1440,'height':1050});errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
                 page.locator('#rows tr').first.wait_for(timeout=30000)
@@ -34,6 +35,38 @@ def main():
                 assert download.value.suggested_filename.endswith('.json')
                 saved=Path(temporary)/'receipt.json';download.value.save_as(saved)
                 capture=json.loads(saved.read_text());assert len(capture['rows'])>1000
+                # Independent expectations from the saved source, including differently named companions.
+                fields=capture['fields']
+                members=[[r for r in capture['rows'] if r[fields.index('OBJECT_ID')][:8]==launch]
+                         for launch in ['1962-049','1965-098']]
+                base=f'http://127.0.0.1:{server.server_port}/example-tool/'
+                page.goto(base+'?launch=424&with=1965-098B')
+                page.get_by_role('button',name='Browse 1965-098').wait_for(timeout=30000)
+                comparison=page.locator('#group-output')
+                assert comparison.locator('tr').nth(1).locator('td').all_text_contents()==[str(len(g)) for g in members]
+                assert comparison.locator('tr').nth(2).locator('td').all_text_contents()==[str(sum(r[3]=='PAY' for r in g)) for g in members]
+                assert 'launch=1962-049&with=1965-098' in comparison.get_by_role('link').get_attribute('href')
+                comparison.get_by_role('button',name='Browse 1965-098').click()
+                assert page.locator('#rows tr').count()==len(members[1])
+                page.get_by_role('button',name='EXPLORER 31 (ISIS-X)').click()
+                page.locator('#detail-launch').click()
+                assert page.locator('#launch-a').input_value()=='1965-098'
+                assert page.locator('#group-output thead th').count()==2
+                page.locator('#launch-b').fill('1965-098A')
+                page.locator('#group-submit').click()
+                assert 'same launch' in page.locator('#group-status').inner_text()
+                assert not comparison.inner_text()
+                page.locator('#launch-b').fill('')
+                page.locator('#launch-a').fill('1800-998')
+                page.locator('#group-submit').click()
+                assert 'No matching' in page.locator('#group-status').inner_text()
+                with browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844}) as context:
+                    plain=context.new_page()
+                    plain.goto(base+'launch-groups/alouette/')
+                    assert plain.locator('h1').inner_text()=='The Alouette launch groups'
+                    assert plain.get_by_text('EXPLORER 31 (ISIS-X) (1806)',exact=True).is_visible()
+                    assert plain.locator('section tbody tr').count()==sum(map(len,members))
+                    assert plain.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 capture['capturedAt']=(datetime.fromisoformat(capture['capturedAt'].replace('Z','+00:00'))-timedelta(days=2)).isoformat().replace('+00:00','Z')
                 capture['sourceUpdatedAt']=(datetime.fromisoformat(capture['sourceUpdatedAt'].replace('Z','+00:00'))-timedelta(days=2)).isoformat().replace('+00:00','Z')
                 capture['rows'][0][1]='TEST PRIOR OBJECT NAME'
@@ -58,6 +91,6 @@ def main():
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
                 assert not errors,errors
                 browser.close()
-            print('Browser passed: real snapshot, search/detail, export, safe text, custom owner, pagination and mobile layout')
+            print('Browser passed: real snapshot, search/detail, export, safe text, launch comparison, share links, crawlable study, custom owner, pagination and mobile layout')
         finally:server.shutdown()
 if __name__=='__main__':main()

@@ -18,8 +18,14 @@ export function unpack(receipt){validateReceipt(receipt);return receipt.rows.map
 export function hasDecay(row){return Boolean(row.DECAY_DATE)||row.OPS_STATUS_CODE==='D';}
 export function isActive(row){return row.OBJECT_TYPE==='PAY'&&['+','P','B','S','X'].includes(row.OPS_STATUS_CODE);}
 export function yearOf(row){return /^\d{4}-\d{2}-\d{2}/.test(row.LAUNCH_DATE)?Number(row.LAUNCH_DATE.slice(0,4)):null;}
-export function filterRows(rows,filters={}){const q=(filters.query||'').trim().toLowerCase();return rows.filter(r=>{const year=yearOf(r);return (!q||[r.OBJECT_NAME,r.OBJECT_ID,r.NORAD_CAT_ID,ownerLabel(r.OWNER)].some(v=>v.toLowerCase().includes(q)))&&(!filters.owner||r.OWNER===filters.owner)&&(!filters.type||r.OBJECT_TYPE===filters.type)&&(!filters.yearMin||(year!==null&&year>=Number(filters.yearMin)))&&(!filters.yearMax||(year!==null&&year<=Number(filters.yearMax)))&&(!filters.status||(filters.status==='decayed'?hasDecay(r):filters.status==='no-decay'?!hasDecay(r):isActive(r)));});}
-export function summary(rows){return {objects:rows.length,payloads:rows.filter(r=>r.OBJECT_TYPE==='PAY').length,active:rows.filter(isActive).length,decayed:rows.filter(hasDecay).length,launches:new Set(rows.map(r=>r.OBJECT_ID.match(/^\d{4}-\d{3}/)?.[0]).filter(Boolean)).size};}
+// CelesTrak uses a four-digit year, a three-digit launch number, then a piece
+// code of one to three letters excluding I and O.
+export function launchGroup(value) {
+  return /^(\d{4}-\d{3})[A-HJ-NP-Z]{1,3}$/.exec(value)?.[1] ?? '';
+}
+
+export function filterRows(rows,filters={}){const q=(filters.query||'').trim().toLowerCase();const exactLaunch=/^\d{4}-\d{3}$/.test(q);return rows.filter(r=>{const year=yearOf(r);return (!q||(exactLaunch?launchGroup(r.OBJECT_ID)===q:[r.OBJECT_NAME,r.OBJECT_ID,r.NORAD_CAT_ID,ownerLabel(r.OWNER)].some(v=>v.toLowerCase().includes(q))))&&(!filters.owner||r.OWNER===filters.owner)&&(!filters.type||r.OBJECT_TYPE===filters.type)&&(!filters.yearMin||(year!==null&&year>=Number(filters.yearMin)))&&(!filters.yearMax||(year!==null&&year<=Number(filters.yearMax)))&&(!filters.status||(filters.status==='decayed'?hasDecay(r):filters.status==='no-decay'?!hasDecay(r):isActive(r)));});}
+export function summary(rows){return {objects:rows.length,payloads:rows.filter(r=>r.OBJECT_TYPE==='PAY').length,active:rows.filter(isActive).length,decayed:rows.filter(hasDecay).length,launches:new Set(rows.map(r=>launchGroup(r.OBJECT_ID)).filter(Boolean)).size};}
 export function groupCounts(rows,key){const counts=new Map();for(const row of rows){const value=typeof key==='function'?key(row):row[key]||'Unknown';counts.set(value,(counts.get(value)||0)+1);}return [...counts].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||String(a.name).localeCompare(String(b.name)));}
 export function comparable(a,b){return JSON.stringify([...a.coverage.owners].sort())===JSON.stringify([...b.coverage.owners].sort())&&JSON.stringify([...a.coverage.objectTypes].sort())===JSON.stringify([...b.coverage.objectTypes].sort());}
 export function compare(a,b,fields){

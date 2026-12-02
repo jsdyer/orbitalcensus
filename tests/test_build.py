@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -47,6 +48,25 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual('/assets/tool-metrics.js' in page, enabled)
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
+
+    def test_launch_study_rebuilds_for_selected_owner_coverage(self):
+        data = self.root / "web/data"
+        entry = json.loads((data / "index.json").read_text())["captures"][0]
+        with gzip.open(data / entry["file"], "rt") as stream:
+            capture = json.load(stream)
+        owner = capture["fields"].index("OWNER")
+        capture["rows"] = [row for row in capture["rows"] if row[owner] == "CA"]
+        capture["coverage"] = {"owners": ["CA"], "objectTypes": []}
+        with gzip.open(data / entry["file"], "wt") as stream:
+            json.dump(capture, stream)
+        build(self.root)
+        dist = self.root / "dist"
+        study = (dist / "launch-groups/alouette/index.html").read_text()
+        self.assertIn("Counts cover owner codes CA", study)
+        self.assertIn("CATNR=424", study)
+        self.assertNotIn("CATNR=1806", study)
+        self.assertNotIn("{{", study)
+        self.assertIn("https://coolcode.ca/orbitalcensus/launch-groups/alouette/", (dist / "sitemap.xml").read_text())
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
