@@ -1,14 +1,19 @@
 {
   "id": "orbitalcensus",
   "title": "Orbital Census",
-  "description": "Compare satellite launch groups by payloads, rocket bodies and debris, browse object records and track changes between catalogue captures.",
+  "description": "Look up a satellite by name to see what shared its launch. Compare spacecraft, rocket parts and debris, or track changes in the satellite catalogue.",
   "category": "field-kit",
   "tags": [
     "satellites",
     "space",
     "catalogue",
     "CelesTrak",
-    "history"
+    "history",
+    "Alouette",
+    "RADARSAT",
+    "Hubble",
+    "James Webb",
+    "ISS"
   ],
   "icon": "telescope",
   "url": "/orbitalcensus/",

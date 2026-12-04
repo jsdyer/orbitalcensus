@@ -25,6 +25,15 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
                 page.locator('#rows tr').first.wait_for(timeout=30000)
                 assert page.locator('#rows tr').count()>0
+                for first,launch in [('ISS','1998-067'),('RADARSAT-1','2007-061'),('Hubble','2021-130'),('Alouette I','1965-098')]:
+                    page.locator(f'[data-first="{first}"]').click()
+                    assert launch in page.locator('#group-output').inner_text()
+                page.locator('#launch-a').fill('Alouette')
+                page.locator('#launch-b').fill('')
+                assert not page.locator('#group-output').inner_text()
+                page.locator('#group-submit').click()
+                page.locator('.launch-options button').filter(has_text='1962-049').click()
+                assert 'Browse 1962-049' in page.locator('#group-output').inner_text()
                 page.locator('#query').fill('25544')
                 assert page.locator('#rows tr').count()==1
                 page.locator('.object-name').click()
@@ -87,6 +96,8 @@ def main():
                 assert 'Page 2' in page.locator('#page-label').inner_text()
                 page.screenshot(path=str(screenshots/'desktop.png'),full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
+                page.locator('[data-first="Hubble"]').click()
+                assert page.locator('#group-output .table-wrap').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile page overflows'
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
                 assert not errors,errors

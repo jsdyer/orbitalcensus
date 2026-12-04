@@ -48,3 +48,19 @@ test('launch lookups include all member types and owners regardless of names',()
     assert.throws(()=>findLaunch(sample,invalid),/Enter a launch ID/);
   }
 });
+test('launch name choices preserve ambiguity, aliases and coverage',()=>{
+  const rows=[
+    record({NORAD_CAT_ID:'424',OBJECT_NAME:'ALOUETTE 1 (S-27)',OBJECT_ID:'1962-049A'}),
+    record({NORAD_CAT_ID:'1804',OBJECT_NAME:'ALOUETTE 2',OBJECT_ID:'1965-098A'}),
+    record({NORAD_CAT_ID:'20580',OBJECT_NAME:'HST',OBJECT_ID:'1990-037B'}),
+    record({NORAD_CAT_ID:'23710',OBJECT_NAME:'RADARSAT-1',OBJECT_ID:'1995-059A'}),
+    record({NORAD_CAT_ID:'23711',OBJECT_NAME:'RADARSAT-1 DEB',OBJECT_ID:'1995-059B',OBJECT_TYPE:'DEB'})
+  ];
+  assert.equal(findLaunch(rows,'alouette I').id,'1962-049');
+  assert.equal(findLaunch(rows,'Alouette 2').id,'1965-098');
+  assert.equal(findLaunch(rows,'Hubble').id,'1990-037');
+  assert.equal(filterRows(rows,{query:'Hubble'})[0].OBJECT_NAME,'HST');
+  assert.equal(findLaunch(rows,'radarsat 1').count,2);
+  assert.throws(()=>findLaunch(rows,'Alouette'),error=>error.choices.length===2);
+  assert.throws(()=>findLaunch(rows,'Webb'),/No matching/);
+});

@@ -24,7 +24,18 @@ export function launchGroup(value) {
   return /^(\d{4}-\d{3})[A-HJ-NP-Z]{1,3}$/.exec(value)?.[1] ?? '';
 }
 
-export function filterRows(rows,filters={}){const q=(filters.query||'').trim().toLowerCase();const exactLaunch=/^\d{4}-\d{3}$/.test(q);return rows.filter(r=>{const year=yearOf(r);return (!q||(exactLaunch?launchGroup(r.OBJECT_ID)===q:[r.OBJECT_NAME,r.OBJECT_ID,r.NORAD_CAT_ID,ownerLabel(r.OWNER)].some(v=>v.toLowerCase().includes(q))))&&(!filters.owner||r.OWNER===filters.owner)&&(!filters.type||r.OBJECT_TYPE===filters.type)&&(!filters.yearMin||(year!==null&&year>=Number(filters.yearMin)))&&(!filters.yearMax||(year!==null&&year<=Number(filters.yearMax)))&&(!filters.status||(filters.status==='decayed'?hasDecay(r):filters.status==='no-decay'?!hasDecay(r):isActive(r)));});}
+// These familiar names resolve to catalogue numbers, then to the selected
+// capture's launch ID. A subset capture can legitimately omit the object.
+const aliases = new Map([
+  ['ISS','25544'], ['INTERNATIONAL SPACE STATION','25544'],
+  ['HUBBLE','20580'], ['HUBBLE SPACE TELESCOPE','20580'],
+  ['WEBB','50463'], ['JAMES WEBB','50463'], ['JAMES WEBB SPACE TELESCOPE','50463'],
+  ['ALOUETTE I','424'], ['ALOUETTE II','1804']
+]);
+export const clean = s => s.toUpperCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+
+export const familiarId = input => aliases.get(clean(input));
+export function filterRows(rows,filters={}){const q=(filters.query||'').trim().toLowerCase();const alias=familiarId(q);const exactLaunch=/^\d{4}-\d{3}$/.test(q);return rows.filter(r=>{const year=yearOf(r);return (!q||(alias&&String(r.NORAD_CAT_ID)===alias)||(exactLaunch?launchGroup(r.OBJECT_ID)===q:[r.OBJECT_NAME,r.OBJECT_ID,r.NORAD_CAT_ID,ownerLabel(r.OWNER)].some(v=>v.toLowerCase().includes(q))))&&(!filters.owner||r.OWNER===filters.owner)&&(!filters.type||r.OBJECT_TYPE===filters.type)&&(!filters.yearMin||(year!==null&&year>=Number(filters.yearMin)))&&(!filters.yearMax||(year!==null&&year<=Number(filters.yearMax)))&&(!filters.status||(filters.status==='decayed'?hasDecay(r):filters.status==='no-decay'?!hasDecay(r):isActive(r)));});}
 export function summary(rows){return {objects:rows.length,payloads:rows.filter(r=>r.OBJECT_TYPE==='PAY').length,active:rows.filter(isActive).length,decayed:rows.filter(hasDecay).length,launches:new Set(rows.map(r=>launchGroup(r.OBJECT_ID)).filter(Boolean)).size};}
 export function groupCounts(rows,key){const counts=new Map();for(const row of rows){const value=typeof key==='function'?key(row):row[key]||'Unknown';counts.set(value,(counts.get(value)||0)+1);}return [...counts].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||String(a.name).localeCompare(String(b.name)));}
 export function comparable(a,b){return JSON.stringify([...a.coverage.owners].sort())===JSON.stringify([...b.coverage.owners].sort())&&JSON.stringify([...a.coverage.objectTypes].sort())===JSON.stringify([...b.coverage.objectTypes].sort());}

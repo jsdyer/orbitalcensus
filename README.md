@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Enter a launch ID such as 1962-049, a full international designator or a NORAD number. Compare two groups to see their payloads, rocket bodies, debris, owner codes and decay records. Browse a group to inspect or export its members. The Alouette I and II comparison lists both launches and their companion records. You can also filter by owner or type, compare dated captures and import saved JSON locally. A blank decay date leaves an object's fate undetermined.
+Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures.
 <!-- /coolcode:guide -->
 
 ## How to use it
@@ -16,7 +16,9 @@ Enter a launch ID such as 1962-049, a full international designator or a NORAD n
 
 ## Comparing launch groups
 
-Enter a launch ID (`1962-049`), full designator (`1962-049A`), or NORAD catalogue number (`424`). Add a second identifier to compare counts by object type, reported decay and owner codes. A full designator or catalogue number must identify an actual row in the selected capture. The group uses every matching record in that capture, independent of the object-search filters. **Browse** opens the matching records with an exact launch-ID search so you can inspect, refine or export them. The action in an individual record opens its launch group.
+Type a satellite name or choose a worked pair. Familiar names such as Hubble and Webb use their NORAD numbers. Otherwise exact catalogue names take priority over partial matches. A name matching several launches offers up to twelve recent launch IDs to choose from. Narrow the name or use the separate catalogue search for more matches.
+
+You can also enter a launch ID (`1962-049`), full designator (`1962-049A`), or NORAD catalogue number (`424`). Add a second identifier to compare counts by object type, reported decay and owner codes. A full designator or catalogue number must identify an actual row in the selected capture. The group uses every matching record in that capture, independent of the object-search filters. **Browse** opens the matching records with an exact launch-ID search so you can inspect, refine or export them. The action in an individual record opens its launch group.
 
 The shared URL accepts `?launch=1962-049&with=1965-098`. It opens the latest published capture. Imported files and personal search text are not included in generated links. The [Alouette worked comparison](https://coolcode.ca/orbitalcensus/launch-groups/alouette/) rebuilds from the newest retained capture and includes the source edition, complete member rows and links to CelesTrak records. The [Alouette Field Note](https://coolcode.ca/field-notes/alouette-launch-catalogue/) explains the mission context.
 

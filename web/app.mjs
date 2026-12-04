@@ -50,7 +50,7 @@ function table(){
  else if(!filtered.some(r=>r.NORAD_CAT_ID===selectedId))detail(filtered[0]);
 }
 function render(){if(!receipt)return;const f=filters();if(f.yearMin&&f.yearMax&&Number(f.yearMin)>Number(f.yearMax)){status('The first launch year must be no later than the last year. The previous selection is unchanged.',true);return;}filtered=filterRows(rows,f);page=0;renderStats();table();$('csv').disabled=!filtered.length;status('Searches and filters use this retained capture. Nothing typed here is sent to CelesTrak.');}
-async function select(entry){const token=++serial;status('Opening retained catalogue…');try{const next=await getReceipt(entry);if(token!==serial)return;receipt=next;activeKey=entry.key;selectedId=null;rows=unpack(receipt).sort((a,b)=>Number(b.NORAD_CAT_ID)-Number(a.NORAD_CAT_ID));const oldOwner=$('owner').value;$('owner').replaceChildren(el('option','All owner codes'));$('owner').firstChild.value='';for(const code of [...new Set(rows.map(r=>r.OWNER))].sort((a,b)=>ownerLabel(a).localeCompare(ownerLabel(b)))){if(!code)continue;const option=el('option',ownerLabel(code));option.value=code;$('owner').append(option);}$('owner').value=[...$('owner').options].some(o=>o.value===oldOwner)?oldOwner:'';$('edition-date').textContent=`Source edition ${format(receipt.sourceUpdatedAt)}`;$('capture-info').textContent=`Captured ${format(receipt.capturedAt)} · ${nf.format(rows.length)} retained of ${nf.format(receipt.sourceRecordCount)} source objects. ${receipt.coverage.owners.length?'Owner coverage: '+receipt.coverage.owners.join(', '):'All source owner codes.'} ${receipt.coverage.objectTypes.length?'Types: '+receipt.coverage.objectTypes.join(', '):'All object types.'}`;$('save').disabled=false;options();$('comparison').replaceChildren();$('comparison-status').textContent=$('compare').disabled?'This capture has no earlier retained baseline. A later changed source edition will enable comparison.':'Choose an earlier capture and compare. Filters above do not change the capture comparison.';render();$('group-submit').disabled=false;renderLaunches();}catch(error){$('capture').value=activeKey;status(`${error.message} The previous catalogue remains available.`,true);}}
+async function select(entry){const token=++serial;status('Opening retained catalogue…');try{const next=await getReceipt(entry);if(token!==serial)return;receipt=next;activeKey=entry.key;selectedId=null;rows=unpack(receipt).sort((a,b)=>Number(b.NORAD_CAT_ID)-Number(a.NORAD_CAT_ID));const oldOwner=$('owner').value;$('owner').replaceChildren(el('option','All owner codes'));$('owner').firstChild.value='';for(const code of [...new Set(rows.map(r=>r.OWNER))].sort((a,b)=>ownerLabel(a).localeCompare(ownerLabel(b)))){if(!code)continue;const option=el('option',ownerLabel(code));option.value=code;$('owner').append(option);}$('owner').value=[...$('owner').options].some(o=>o.value===oldOwner)?oldOwner:'';$('edition-date').textContent=`Source edition ${format(receipt.sourceUpdatedAt)}`;$('capture-info').textContent=`Captured ${format(receipt.capturedAt)} · ${nf.format(rows.length)} retained of ${nf.format(receipt.sourceRecordCount)} source objects. ${receipt.coverage.owners.length?'Owner coverage: '+receipt.coverage.owners.join(', '):'All source owner codes.'} ${receipt.coverage.objectTypes.length?'Types: '+receipt.coverage.objectTypes.join(', '):'All object types.'}`;$('save').disabled=false;options();$('comparison').replaceChildren();$('comparison-status').textContent=$('compare').disabled?'This capture has no earlier retained baseline. A later changed source edition will enable comparison.':'Choose an earlier capture and compare. Filters above do not change the capture comparison.';render();$('group-submit').disabled=false;for(const button of $('launch-examples').querySelectorAll('button'))button.disabled=false;renderLaunches();}catch(error){$('capture').value=activeKey;status(`${error.message} The previous catalogue remains available.`,true);}}
 function browseLaunch(id) {
   for (const field of ['owner','type','state','year-min','year-max']) $(field).value='';
   $('query').value=id;
@@ -62,16 +62,23 @@ function renderLaunches() {
   output.replaceChildren();
   feedback.textContent='';
   if (!$('launch-a').value.trim()) return;
+  let field=$('launch-a');
   try {
-    const groups=[findLaunch(rows,$('launch-a').value)];
+    const groups=[findLaunch(rows,field.value)];
     if ($('launch-b').value.trim()) {
-      const second=findLaunch(rows,$('launch-b').value);
+      field=$('launch-b');
+      const second=findLaunch(rows,field.value);
       if (second.id===groups[0].id) throw Error('Both identifiers belong to the same launch. Clear the second field or choose another launch.');
       groups.push(second);
     }
     const grid=el('table'), header=grid.createTHead().insertRow(), body=grid.createTBody();
     for (const label of ['Catalogue measure', ...groups.map(g=>g.id)]) {
       const th=el('th',label);th.scope='col';header.append(th);
+    }
+    for(const [i,g] of groups.entries()){
+      const names=rows.filter(r=>r.OBJECT_TYPE==='PAY' && launchGroup(r.OBJECT_ID)===g.id)
+        .sort((a,b)=>a.OBJECT_ID.localeCompare(b.OBJECT_ID)).map(r=>({'20580':'Hubble (HST)','50463':'James Webb (JWST)'}[r.NORAD_CAT_ID]||r.OBJECT_NAME));
+      if(names.length)header.cells[i+1].append(el('small',names.slice(0,2).join(', ')+(names.length>2?' and '+nf.format(names.length-2)+' more':'')));
     }
     const measures=[
       ['Catalogue objects', g=>g.count], ['Payloads', g=>g.types.PAY],
@@ -101,9 +108,32 @@ function renderLaunches() {
     feedback.textContent='Source edition '+format(receipt.sourceUpdatedAt)+'. '+(limited?'Counts reflect the owner and object types retained in this capture.':'Counts use all owner codes and object types in this capture.')+' The object-search filters below apply separately.';
   } catch(error) {
     feedback.textContent=error.message;
+    if(error.choices){
+      const options=el('div',undefined,'launch-options');
+      for(const [id,row] of error.choices){
+        const button=el('button',row.OBJECT_NAME+' · '+id,'secondary');
+        button.type='button';
+        button.onclick=()=>{field.value=id;renderLaunches();$('group-status').focus();};
+        options.append(button);
+      }
+      output.append(options);
+    }
   }
 }
-$('group-form').addEventListener('submit',event=>{event.preventDefault();renderLaunches();});
+$('group-status').tabIndex=-1;
+for(const button of $('launch-examples').querySelectorAll('button')){
+  button.onclick=()=>{
+    $('launch-a').value=button.dataset.first;
+    $('launch-b').value=button.dataset.second||'';
+    renderLaunches();
+    $('group-status').focus();
+    $('group-status').scrollIntoView({block:'start'});
+  };
+}
+$('group-form').addEventListener('input',()=>{
+  $('group-output').replaceChildren();$('group-status').textContent='';
+});
+$('group-form').addEventListener('submit',event=>{event.preventDefault();renderLaunches();$('group-status').focus();});
 $('detail-launch').addEventListener('click',()=>{
   $('launch-a').value=$('detail-launch').value;$('launch-b').value='';
   renderLaunches();$('launch-a').focus();
