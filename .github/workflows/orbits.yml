@@ -35,7 +35,7 @@ jobs:
           if [ -n "$(git status --porcelain -- web/data/periods.json)" ]; then
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: steps.count.outputs.changed == 'true'
         with:
           name: period-summary
