@@ -1,7 +1,7 @@
 {
   "id": "orbitalcensus",
   "title": "Orbital Census",
-  "description": "Look up a satellite by name to see what shared its launch. Compare spacecraft, rocket parts and debris, or track changes in the satellite catalogue.",
+  "description": "Find a satellite’s launch companions, explore the changing catalogue or compare how many times satellites circle Earth while you sleep.",
   "category": "field-kit",
   "tags": [
     "satellites",
@@ -13,7 +13,11 @@
     "RADARSAT",
     "Hubble",
     "James Webb",
-    "ISS"
+    "ISS",
+    "Space-Track",
+    "orbit times",
+    "orbital period",
+    "USSPACECOM"
   ],
   "icon": "telescope",
   "url": "/orbitalcensus/",
@@ -22,7 +26,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Dated CelesTrak SATCAT captures provide international designators, object types, owner codes and decay fields for launch comparisons.",
+    "detail": "Dated CelesTrak SATCAT captures link objects to launches. Grouped USSPACECOM records from Space-Track.org compare orbit times by owner, object type and launch year.",
     "cadence": "Daily"
   },
   "use_cases": [

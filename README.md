@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures.
+Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures. In Orbit times, compare a short orbit with a day-long one, run the clock or compare Canadian and worldwide payloads.
 <!-- /coolcode:guide -->
 
 ## How to use it
@@ -23,6 +23,16 @@ You can also enter a launch ID (`1962-049`), full designator (`1962-049A`), or N
 The shared URL accepts `?launch=1962-049&with=1965-098`. It opens the latest published capture. Imported files and personal search text are not included in generated links. The [Alouette worked comparison](https://coolcode.ca/orbitalcensus/launch-groups/alouette/) rebuilds from the newest retained capture and includes the source edition, complete member rows and links to CelesTrak records. The [Alouette Field Note](https://coolcode.ca/field-notes/alouette-launch-catalogue/) explains the mission context.
 
 The international designator encodes the launch year, launch number within that year and a piece code. Sharing its launch ID establishes a catalogue association. Debris may separate or be recorded later. A capture configured for a subset of owners or types may omit companions. Use the displayed coverage and edition when citing a count.
+
+## Orbit times
+
+[How many laps while you sleep?](https://coolcode.ca/orbitalcensus/?view=periods) compares two groups in the saved [U.S. Space Command (USSPACECOM) Space-Track.org GP summary](https://coolcode.ca/orbitalcensus/data/periods.json). Choose the two owner codes, object types, launch-year ranges and period bands independently. Start with Canada vs worldwide. The speed of each timing dial comes from the median period of the selected objects. Play a day in 24 seconds, drag the clock, compare shares by period or download both groups as CSV. The rings show elapsed cycles only. Their distance from the centre has no physical meaning. The share link records the filters and duration and opens the current edition. See [older editions](https://github.com/jsdyer/orbitalcensus/commits/main/web/data/periods.json).
+
+USSPACECOM grants blanket approval to redistribute basic SSA data with attribution. See [Redistribution of Basic SSA Information and API usage guidelines](https://www.space-track.org/documentation), [GP fields](https://www.space-track.org/basicspacedata/modeldef/class/gp/format/html), and [CelesTrak source code labels](https://celestrak.org/satcat/sources.php). This comparison covers recent public GP records, separately from the full CelesTrak catalogue. It counts each object once per group, including inactive payloads. Older launch years reflect today's sample. No past orbit population is inferred.
+
+The **Orbital Census · Refresh orbit periods** workflow runs at 20:37 UTC daily or on manual dispatch from main. It uses the repository secrets `SPACETRACK_USERNAME` (Space-Track account email) and `SPACETRACK_PASSWORD` for a private session in the read-only collection job. A single GP query requests records without a decay date, with an epoch newer than ten days before the check. The exact query URL is in the summary. Recent successful captures suppress new requests for 65 minutes. No per-visitor requests go to the provider. Avoid concurrent GP requests on this account and wait at least an hour after a failed GP request before retrying.
+
+The script screens for duplicate catalogue IDs, invalid values and reference times outside the ten-day window or over one day ahead. A forward-dated epoch is a model reference time. It does not describe a future observation. It converts `MEAN_MOTION` to minutes per orbit as 1,440 divided by revolutions per day, rounded to 0.1 minute. It groups counts by owner code, type, launch year and rounded period. Unknown years are recorded as zero and excluded when either year filter is set. No raw records, session cookies or individual identifiers are saved by this collector. A separate job checks the report schema, time range and count before committing it. Failures preserve the previous edition. Both collection workflows feed the same Pages build.
 
 ## Sources and interpretation
 

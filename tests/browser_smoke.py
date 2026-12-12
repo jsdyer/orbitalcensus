@@ -100,6 +100,52 @@ def main():
                 assert page.locator('#group-output .table-wrap').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile page overflows'
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
+                page.click('#period-tab')
+                page.wait_for_selector('#clock-hours')
+                assert page.locator('#catalogue').is_hidden()
+                assert 'orbit' in page.inner_text('#laps-a')
+                page.click('[data-pair=canada]')
+                assert page.input_value('#a-owner')=='CA'
+                assert page.input_value('#b-owner')==''
+                page.fill('#clock-hours','12')
+                page.dispatch_event('#clock-hours','input')
+                link=page.get_attribute('#period-share','href')
+                assert 'a-owner=CA' in link and 'hours=12' in link
+                page.click('#catalogue-tab')
+                assert 'Page 2' in page.inner_text('#page-label')
+                page.click('#period-tab')
+                assert page.input_value('#a-owner')=='CA'
+                page.goto(base+link)
+                page.wait_for_selector('#clock-hours')
+                assert page.input_value('#a-owner')=='CA'
+                assert page.input_value('#clock-hours')=='12'
+                assert not page.locator('#rows tr').count()
+                page.click('#clock-play')
+                page.get_by_role('button',name='Pause',exact=True).click()
+                page.click('#clock-reset')
+                assert page.input_value('#clock-hours')=='8'
+                with page.expect_download() as download:
+                    page.click('#period-export')
+                assert 'USSPACECOM' in download.value.path().read_text()
+                page.select_option('#a-from',index=3)
+                page.select_option('#a-to',index=1)
+                assert 'No matching objects' in page.inner_text('#laps-a')
+                page.click('[data-pair=day]')
+                assert page.input_value('#b-duration')=='4'
+                unfiltered=page.inner_text('#period-base')
+                page.locator('.bin button').first.click()
+                assert page.input_value('#b-duration')=='0'
+                assert page.inner_text('#period-base')==unfiltered
+                page.click('#all-periods')
+                assert page.input_value('#b-duration')==''
+                page.click('[data-pair=shuffle]')
+                assert not page.locator('#period-export').is_disabled()
+                page.click('[data-pair=canada]')
+                for width in [320,390,880,1280]:
+                    page.set_viewport_size({'width':width,'height':920})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
+                    if width in [390,1280]:
+                        page.screenshot(path=str(screenshots/f'orbits-{width}.png'),full_page=True)
                 assert not errors,errors
                 browser.close()
             print('Browser passed: real snapshot, search/detail, export, safe text, launch comparison, share links, crawlable study, custom owner, pagination and mobile layout')

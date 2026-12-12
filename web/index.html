@@ -4,13 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Satellite Catalogue and Launch Group Comparison · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="canonical" href="https://coolcode.ca/{{TOOL_ID}}/">
 <link rel="stylesheet" href="./style.css">{{VISIT_COUNTER}}
-<script type="module" src="./app.mjs"></script>
+<link rel="stylesheet" href="./periods.css">
+<script type="module" src="./views.mjs"></script>
 <meta name="application-name" content="{{TITLE}}">
 </head>
 <body>
 <a href="#explore" class="skip">Skip to catalogue</a>
-<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>SPACE RECORDS</span></a><nav aria-label="Main"><a href="#method">Sources & method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>SPACE RECORDS</span></a><nav aria-label="Main"><a href="#method" id="source-link">Sources & method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main>
+<nav id="census-nav" aria-label="Orbital Census views">
+  <a href="./" id="catalogue-tab" aria-current="page" aria-controls="catalogue">Launch catalogue</a>
+  <a href="?view=periods" id="period-tab" aria-controls="period-explorer">Orbit times</a>
+</nav>
+<div id="catalogue">
 <section class="hero" aria-labelledby="title"><div><p class="eyebrow">THE SATELLITE CATALOGUE, OVER TIME</p><h1 id="title">Orbital <em>Census.</em></h1><p class="intro">What else went up with your favourite satellite? Find the spacecraft, rocket parts and debris linked to its launch.</p><a class="hero-link" href="#launch-groups">Try a launch</a> · <a class="hero-link" href="#explore">Search all objects</a></div><div class="orbit-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="earth"></div><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="art-label">PAYLOADS / ROCKET BODIES / DEBRIS</span></div></section>
 <div class="edition"><span class="edition-source">CELESTRAK / SATCAT</span><span id="edition-date">Loading the retained catalogue…</span><a href="#launch-groups">Launch groups</a><a href="#history">Dated captures</a></div>
 <p role="status" id="status" class="notice">Loading locally hosted data.</p>
@@ -36,5 +42,74 @@
 </section>
 <section id="history" class="history"><div class="section-title"><div><p class="eyebrow">THE RECORD CHANGES</p><h2>Compare editions.</h2></div><p>Changes are detected between retained captures.<br>A disappearance is not automatically a decay.</p></div><div class="history-controls"><div><label for="capture">Catalogue capture</label><select id="capture"></select></div><div><label for="baseline">Compare with earlier capture</label><select id="baseline"></select></div><label class="check"><input type="checkbox" id="orbital-fields">Include orbital measurements</label><button id="compare" disabled>Compare captures</button></div><p id="capture-info" class="muted"></p><p id="comparison-status">The first capture establishes a baseline. A later changed source edition will enable comparison.</p><div id="comparison" aria-live="polite"></div></section>
 <section id="method" class="method"><div><p class="eyebrow">ABOUT THE CENSUS</p><h2>A catalogue, not a live sky.</h2><p>These are CelesTrak SATCAT records captured for comparison, not real-time locations or collision predictions. Launch dates describe the launch associated with an object; debris may be catalogued much later. Counts describe this catalogue and do not include every object in space.</p></div><div><h3>Reading the evidence</h3><p>“Active” follows CelesTrak operational status codes +, P, B, S and X for payloads. It does not necessarily mean transmitting. “Decay recorded” uses a reported decay date or status D. Owner codes can represent countries, organizations or joint programmes.</p><p>Default comparisons track identity and status fields. Check “Include orbital measurements” to also compare period, inclination, apogee, perigee and radar cross section. Changed measurements alone do not establish a manoeuvre.</p><p>The collector checks daily and downloads the full CSV only when its source edition or configured coverage changes. Fourteen captures are retained by default. Source edition, capture time and last check are distinct; schedules can be delayed.</p></div><div><h3>Sources & your data</h3><p><a href="https://celestrak.org/satcat/search.php">CelesTrak SATCAT</a> · <a href="https://celestrak.org/satcat/satcat-format.php">Field definitions</a> · <a href="https://celestrak.org/satcat/status.php">Operational status</a> · <a href="https://celestrak.org/satcat/sources.php">Owner codes</a> · <a href="https://celestrak.org/usage-policy.php">Usage policy</a></p><p>Searches, filters and imported captures stay in this tab. No CelesTrak API key is needed. The page fetches retained data from CoolCode, not a live upstream query per visitor. Save a capture before closing if you imported your own file.</p><p id="checked-at"></p><p><a href="https://coolcode.ca/launchledger/">Launch Ledger</a> · <a href="https://coolcode.ca/satpasses/" id="satellite-link">Satellite Pass</a></p></div></section>
-</main><footer><a href="https://coolcode.ca/">CoolCode.ca</a><span>Orbital Census · CelesTrak source data</span>{{ISSUE_LINK}}</footer>
+</div>
+<section id="period-explorer" aria-labelledby="period-title" hidden>
+  <p class="eyebrow">ORBITAL CENSUS / ORBIT TIMES</p>
+  <h1 id="period-title">How many laps <em>while you sleep?</em></h1>
+  <p>Compare the time it takes two groups to circle Earth. Change the clock or pick a country, object type and launch years of your own.</p>
+  <p id="period-status" role="status">Loading the latest saved comparison…</p>
+  <div id="period-ready" hidden>
+    <div class="examples" role="group" aria-label="Try a comparison">
+      <button type="button" data-pair="canada">Canada vs worldwide</button>
+      <button type="button" data-pair="day">Short vs day-long orbits</button>
+      <button type="button" data-pair="eras">Before 2000 vs since 2020</button>
+      <button type="button" data-pair="debris">Payloads vs debris</button>
+      <button type="button" data-pair="shuffle">Surprise me</button>
+    </div>
+    <div id="period-clock">
+      <div class="clock-face">
+        <svg viewBox="0 0 280 280" role="img" aria-label="Two timing dials with a shared start at the top. Each turn represents one median orbit.">
+          <defs>
+            <radialGradient id="globe-colour" cx="26%" cy="22%" r="84%">
+              <stop offset="0%" stop-color="#86b8dc"/><stop offset="73%" stop-color="#325d86"/><stop offset="100%" stop-color="#173556"/>
+            </radialGradient>
+            <clipPath id="globe-edge"><circle cx="140" cy="140" r="57"/></clipPath>
+          </defs>
+          <circle class="dial" cx="140" cy="140" r="121"/><circle class="dial" cx="140" cy="140" r="86"/>
+          <path d="M140 8v24m0 10v24" stroke="#e9f3ff" stroke-width="1.6"/>
+          <circle cx="140" cy="140" r="57" fill="url(#globe-colour)"/>
+          <g clip-path="url(#globe-edge)" stroke="#cce4f6" stroke-width=".9" fill="none" opacity=".55" transform="rotate(23 140 140)">
+            <ellipse cx="140" cy="140" rx="28" ry="57"/><ellipse cx="140" cy="140" rx="49" ry="57"/>
+            <path d="M140 83v114M83 140h114M82 110Q140 121 198 110M82 170Q140 159 198 170M82 88Q140 108 198 88M82 192Q140 172 198 192"/>
+          </g>
+          <g id="pointer-a" class="tone-a"><circle cx="140" cy="19" r="11"/><text x="140" y="23">A</text></g>
+          <g id="pointer-b" class="tone-b"><circle cx="140" cy="54" r="11"/><text x="140" y="58">B</text></g>
+        </svg>
+        <small>Timing dials only. Both start at the top. Ring sizes do not show altitude or position.</small>
+      </div>
+      <div class="clock-readout">
+        <div class="duration"><label for="clock-hours">Time elapsed</label><output id="elapsed" for="clock-hours">8 hours</output></div>
+        <input id="clock-hours" type="range" min="0" max="24" step=".25" value="8">
+        <div class="duration"><button id="clock-play" type="button">Play one day</button><button type="button" id="clock-reset">Back to 8 hours</button></div>
+        <div class="clock-result tone-a"><span class="badge">A</span><div><strong id="laps-a"></strong><span id="summary-a"></span><small id="about-a"></small></div></div>
+        <div class="clock-result tone-b"><span class="badge">B</span><div><strong id="laps-b"></strong><span id="summary-b"></span><small id="about-b"></small></div></div>
+      </div>
+    </div>
+    <div class="period-settings">
+      <fieldset id="select-a"><legend>Group A</legend></fieldset>
+      <fieldset id="select-b"><legend>Group B</legend></fieldset>
+    </div>
+    <p id="period-difference" role="status"></p>
+    <section class="distribution" aria-labelledby="dist-title">
+      <h2 id="dist-title">How long is one orbit?</h2>
+      <p id="period-base"></p><p>Select a range to compare those objects on the clock. The bars keep all orbit times for context.</p>
+      <div id="period-bins"></div>
+      <p><button type="button" id="all-periods" class="secondary">Show all orbit times</button></p>
+    </section>
+    <div class="period-actions">
+      <a id="period-share">Link to this comparison</a>
+      <button id="period-export" class="secondary" type="button">Download both groups (CSV)</button>
+      <a href="./data/periods.json">All grouped data (JSON)</a>
+    </div>
+  </div>
+  <section id="period-method">
+    <h2>What the clock measures</h2>
+    <p>The clock uses the median orbital period in each group. Half the objects take at most that long to go around Earth, and half take at least that long. The dial shows elapsed minutes divided by this period. The two groups can overlap. Each object counts once per group.</p>
+    <p id="period-edition"></p>
+    <p>Space-Track’s General Perturbations records supply mean motion, the average revolutions per day. CoolCode divides 1,440 by that value and rounds to a tenth of a minute before grouping by period, object type, owner code and launch year. Day-long means 1,430 to 1,450 minutes. That alone does not establish a stationary orbit.</p>
+    <p>These are recent public records without a reported decay. The launch years describe objects in this edition. They cannot tell you how many were in orbit in a past year. Some payloads no longer work. Owner codes include organizations and joint programmes. Objects with no launch year appear only when both year fields are unrestricted.</p>
+    <p>Source data from U.S. Space Command (USSPACECOM) via <a href="https://www.space-track.org/documentation">Space-Track.org</a>. <a href="https://www.space-track.org/basicspacedata/modeldef/class/gp/format/html">GP fields</a> · <a href="https://celestrak.org/satcat/sources.php">CelesTrak code reference</a> · <a href="https://github.com/jsdyer/orbitalcensus/commits/main/web/data/periods.json">Saved editions</a>. CoolCode processes the data daily. Comparisons run locally. A shared link includes your selected filters and opens the latest edition.</p>
+  </section>
+</section>
+</main><footer><a href="https://coolcode.ca/">CoolCode.ca</a><span id="edition-credit">Orbital Census · CelesTrak source data</span>{{ISSUE_LINK}}</footer>
 </body></html>
