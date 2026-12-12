@@ -146,6 +146,51 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
                     if width in [390,1280]:
                         page.screenshot(path=str(screenshots/f'orbits-{width}.png'),full_page=True)
+                assert 'Canada' in page.inner_text('#summary-a')
+                assert 'Worldwide' in page.inner_text('#summary-b')
+                assert 'per orbit' in page.inner_text('#about-a')
+                page.click('#named-mode')
+                page.wait_for_selector('#object-picker')
+                assert 'International Space Station' in page.inner_text('#summary-a')
+                assert 'NIMIQ 2' in page.inner_text('#summary-b')
+                assert page.locator('#period-export').is_hidden()
+                assert page.locator('#group-distribution').is_hidden()
+                assert 'CelesTrak' in page.inner_text('#period-status')
+                for width in [320,390,880,1280]:
+                    page.set_viewport_size({'width':width,'height':920})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
+                    if width in [390,1280]:
+                        page.screenshot(path=str(screenshots/f'named-{width}.png'),full_page=True)
+                page.click('#objects-next')
+                assert page.inner_text('#match-count').startswith('6–10')
+                page.click('#objects-prev')
+                page.fill('#object-search','unknown-test-123456789')
+                assert 'No match' in page.inner_text('#match-count')
+                page.fill('#object-search','Hubble')
+                page.locator('.match-row button').first.click()
+                assert 'Hubble' in page.inner_text('#summary-a')
+                page.fill('#object-search','424')
+                page.locator('.match-row button').nth(1).click()
+                assert 'ALOUETTE' in page.inner_text('#summary-b')
+                named=page.get_attribute('#period-share','href')
+                assert 'objectA=20580' in named and 'objectB=424' in named
+                assert 'a-owner' not in named and 'Hubble' not in named
+                page.click('#catalogue-tab')
+                page.click('#period-tab')
+                assert 'CelesTrak' in page.inner_text('#edition-credit')
+                page.click('#groups-mode')
+                assert page.input_value('#a-owner')=='CA'
+                assert page.locator('#period-export').is_visible()
+                page.goto(base+named)
+                page.wait_for_selector('#object-picker')
+                assert 'Hubble' in page.inner_text('#summary-a')
+                assert 'ALOUETTE' in page.inner_text('#summary-b')
+                page.click('[data-objects="32382,27632"]')
+                assert 'RADARSAT-2' in page.inner_text('#summary-a')
+                page.goto(base+named.replace('20580','999999999'))
+                page.wait_for_selector('#object-picker')
+                assert 'Unavailable' in page.inner_text('#laps-a')
+                assert page.locator('#pointer-a').is_hidden()
                 assert not errors,errors
                 browser.close()
             print('Browser passed: real snapshot, search/detail, export, safe text, launch comparison, share links, crawlable study, custom owner, pagination and mobile layout')

@@ -46,19 +46,19 @@
 <section id="period-explorer" aria-labelledby="period-title" hidden>
   <p class="eyebrow">ORBITAL CENSUS / ORBIT TIMES</p>
   <h1 id="period-title">How many laps <em>while you sleep?</em></h1>
-  <p>Compare the time it takes two groups to circle Earth. Change the clock or pick a country, object type and launch years of your own.</p>
+  <p>The <strong>orbital period</strong> is the time it takes to circle Earth once. Drag the clock to count the laps.</p>
   <p id="period-status" role="status">Loading the latest saved comparison…</p>
   <div id="period-ready" hidden>
-    <div class="examples" role="group" aria-label="Try a comparison">
-      <button type="button" data-pair="canada">Canada vs worldwide</button>
-      <button type="button" data-pair="day">Short vs day-long orbits</button>
-      <button type="button" data-pair="eras">Before 2000 vs since 2020</button>
-      <button type="button" data-pair="debris">Payloads vs debris</button>
-      <button type="button" data-pair="shuffle">Surprise me</button>
+    <div class="clock-modes" role="group" aria-label="What do A and B represent?">
+      <button type="button" id="groups-mode" aria-pressed="true">Compare groups</button>
+      <button type="button" id="named-mode" aria-pressed="false">Compare named objects</button>
     </div>
+    <p id="group-hint">A and B represent groups. Each marker uses its group’s middle orbit time (median).</p>
+    <p id="named-hint" hidden>A and B use the saved orbit times of two real objects. Both start together so you can compare them.</p>
+    <div id="period-display">
     <div id="period-clock">
       <div class="clock-face">
-        <svg viewBox="0 0 280 280" role="img" aria-label="Two timing dials with a shared start at the top. Each turn represents one median orbit.">
+        <svg viewBox="0 0 280 280" role="img" aria-label="Two timing dials with a shared start at the top. Each complete turn represents one orbit.">
           <defs>
             <radialGradient id="globe-colour" cx="26%" cy="22%" r="84%">
               <stop offset="0%" stop-color="#86b8dc"/><stop offset="73%" stop-color="#325d86"/><stop offset="100%" stop-color="#173556"/>
@@ -75,22 +75,43 @@
           <g id="pointer-a" class="tone-a"><circle cx="140" cy="19" r="11"/><text x="140" y="23">A</text></g>
           <g id="pointer-b" class="tone-b"><circle cx="140" cy="54" r="11"/><text x="140" y="58">B</text></g>
         </svg>
-        <small>Timing dials only. Both start at the top. Ring sizes do not show altitude or position.</small>
+        <small>Both markers start at the top. The rings show time, with no live positions or altitude scale.</small>
       </div>
       <div class="clock-readout">
         <div class="duration"><label for="clock-hours">Time elapsed</label><output id="elapsed" for="clock-hours">8 hours</output></div>
-        <input id="clock-hours" type="range" min="0" max="24" step=".25" value="8">
+        <input id="clock-hours" aria-describedby="period-difference" type="range" min="0" max="24" step=".25" value="8">
         <div class="duration"><button id="clock-play" type="button">Play one day</button><button type="button" id="clock-reset">Back to 8 hours</button></div>
-        <div class="clock-result tone-a"><span class="badge">A</span><div><strong id="laps-a"></strong><span id="summary-a"></span><small id="about-a"></small></div></div>
-        <div class="clock-result tone-b"><span class="badge">B</span><div><strong id="laps-b"></strong><span id="summary-b"></span><small id="about-b"></small></div></div>
+        <div class="clock-result tone-a"><span class="badge">A</span><div><span class="marker-title" id="summary-a"></span><small id="about-a"></small><strong id="laps-a"></strong><small id="progress-a"></small></div></div>
+        <div class="clock-result tone-b"><span class="badge">B</span><div><span class="marker-title" id="summary-b"></span><small id="about-b"></small><strong id="laps-b"></strong><small id="progress-b"></small></div></div>
       </div>
     </div>
-    <div class="period-settings">
+    <p id="period-difference" role="status"></p>
+    <div id="group-examples" class="examples" role="group" aria-label="Try a comparison">
+      <button type="button" data-pair="canada">Canada vs worldwide</button>
+      <button type="button" data-pair="day">Short vs day-long orbits</button>
+      <button type="button" data-pair="eras">Before 2000 vs since 2020</button>
+      <button type="button" data-pair="debris">Payloads vs debris</button>
+      <button type="button" data-pair="shuffle">Surprise me</button>
+    </div>
+    <div id="named-examples" class="examples" role="group" aria-label="Try a pair of objects" hidden>
+      <button type="button" data-objects="25544,27632">ISS vs Nimiq 2</button>
+      <button type="button" data-objects="20580,424">Hubble vs Alouette I</button>
+      <button type="button" data-objects="32382,27632">RADARSAT-2 vs Nimiq 2</button>
+    </div>
+    <section id="object-picker" aria-labelledby="object-title-picker" hidden>
+      <h2 id="object-title-picker">Pick your own pair</h2>
+      <label for="object-search">Name, NORAD number or international designator</label>
+      <input type="search" id="object-search" autocomplete="off" maxlength="100" placeholder="Try Hubble, Alouette or 25544">
+      <p id="match-count" role="status"></p>
+      <div id="object-matches"></div>
+      <button type="button" class="secondary" id="objects-prev">Previous</button>
+      <button type="button" class="secondary" id="objects-next">Next</button>
+    </section>
+    <div id="group-settings" class="period-settings">
       <fieldset id="select-a"><legend>Group A</legend></fieldset>
       <fieldset id="select-b"><legend>Group B</legend></fieldset>
     </div>
-    <p id="period-difference" role="status"></p>
-    <section class="distribution" aria-labelledby="dist-title">
+    <section id="group-distribution" class="distribution" aria-labelledby="dist-title">
       <h2 id="dist-title">How long is one orbit?</h2>
       <p id="period-base"></p><p>Select a range to compare those objects on the clock. The bars keep all orbit times for context.</p>
       <div id="period-bins"></div>
@@ -99,16 +120,24 @@
     <div class="period-actions">
       <a id="period-share">Link to this comparison</a>
       <button id="period-export" class="secondary" type="button">Download both groups (CSV)</button>
-      <a href="./data/periods.json">All grouped data (JSON)</a>
+      <a id="group-json" href="./data/periods.json">All grouped data (JSON)</a>
+    </div>
     </div>
   </div>
   <section id="period-method">
     <h2>What the clock measures</h2>
-    <p>The clock uses the median orbital period in each group. Half the objects take at most that long to go around Earth, and half take at least that long. The dial shows elapsed minutes divided by this period. The two groups can overlap. Each object counts once per group.</p>
+    <div id="named-method" hidden>
+      <p>For each object, divide elapsed minutes by the period in the latest saved <a href="https://celestrak.org/satcat/search.php">CelesTrak SATCAT</a> catalogue. For example, 180 minutes at 90 minutes per orbit gives two orbits. A fractional orbit is the part of the next lap completed.</p>
+      <p>Search includes payloads, rocket bodies, debris and unclassified objects with a positive <a href="https://celestrak.org/satcat/satcat-format.php">period in Earth orbit</a> and no reported decay. Catalogue data can lag events. Group comparisons use a separate source and may cover different objects.</p>
+      <p>Search terms stay in this tab. The comparison link includes both NORAD numbers and the elapsed time. It opens the latest published catalogue. A saved object may later drop out of the list.</p>
+    </div>
+    <div id="group-method">
+    <p>Payloads include satellites and space stations, even those that no longer work. The clock uses the median orbital period in each group. Half the objects take at most that long to go around Earth, and half take at least that long. The dial shows elapsed minutes divided by this period. The two groups can overlap. Each object counts once per group.</p>
     <p id="period-edition"></p>
     <p>Space-Track’s General Perturbations records supply mean motion, the average revolutions per day. CoolCode divides 1,440 by that value and rounds to a tenth of a minute before grouping by period, object type, owner code and launch year. Day-long means 1,430 to 1,450 minutes. That alone does not establish a stationary orbit.</p>
-    <p>These are recent public records without a reported decay. The launch years describe objects in this edition. They cannot tell you how many were in orbit in a past year. Some payloads no longer work. Owner codes include organizations and joint programmes. Objects with no launch year appear only when both year fields are unrestricted.</p>
+    <p>These are recent public records without a reported decay. The launch years describe objects in this edition. They cannot tell you how many were in orbit in a past year. Owner codes include organizations and joint programmes. Objects with no launch year appear only when both year fields are unrestricted.</p>
     <p>Source data from U.S. Space Command (USSPACECOM) via <a href="https://www.space-track.org/documentation">Space-Track.org</a>. <a href="https://www.space-track.org/basicspacedata/modeldef/class/gp/format/html">GP fields</a> · <a href="https://celestrak.org/satcat/sources.php">CelesTrak code reference</a> · <a href="https://github.com/jsdyer/orbitalcensus/commits/main/web/data/periods.json">Saved editions</a>. CoolCode processes the data daily. Comparisons run locally. A shared link includes your selected filters and opens the latest edition.</p>
+    </div>
   </section>
 </section>
 </main><footer><a href="https://coolcode.ca/">CoolCode.ca</a><span id="edition-credit">Orbital Census · CelesTrak source data</span>{{ISSUE_LINK}}</footer>

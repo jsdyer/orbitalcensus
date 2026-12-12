@@ -68,3 +68,21 @@
   .period-settings legend {width:fit-content}
 }
 .bin button[aria-pressed=true] {background:var(--navy);color:#fff}
+.clock-modes {display:flex;align-items:stretch;gap:.35rem;margin-block:1.1rem .6rem}
+.clock-modes button {background:white;color:var(--navy);border-color:var(--navy)}
+.clock-modes button[aria-pressed=true],.clock-modes button:hover {color:white;background:var(--navy)}
+#period-clock .marker-title {display:block;font-weight:700;font-size:1.1rem;overflow-wrap:anywhere}
+#period-clock strong {margin-top:.3rem}
+#period-clock>* {min-width:0}
+#group-hint,#named-hint {margin:.6rem 0;overflow-wrap:anywhere}
+#object-picker {max-width:48rem;margin:1.4rem 0}
+#object-picker h2 {font-size:clamp(1.6rem,3vw,2.25rem);margin:.5rem 0}
+#object-matches {margin-bottom:.6rem}
+.match-row {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.75rem 0}
+.match-row div {flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+.match-row small {display:block;color:var(--muted)}
+.match-row button {font-size:.9rem;padding:.45rem .6rem}
+@media(max-width:500px){
+  .clock-modes button {font-size:.9rem;padding:.45rem .6rem;flex:1}
+}
+#period-clock [id^=progress-] {min-height:1.45em}

@@ -1,7 +1,7 @@
 {
   "id": "orbitalcensus",
   "title": "Orbital Census",
-  "description": "Find a satellite’s launch companions, explore the changing catalogue or compare how many times satellites circle Earth while you sleep.",
+  "description": "Find a satellite’s launch companions or compare how often two named objects or groups circle Earth while you sleep.",
   "category": "field-kit",
   "tags": [
     "satellites",
@@ -26,7 +26,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Dated CelesTrak SATCAT captures link objects to launches. Grouped USSPACECOM records from Space-Track.org compare orbit times by owner, object type and launch year.",
+    "detail": "CelesTrak SATCAT captures supply launch records and individual orbit times. USSPACECOM via Space-Track.org supplies separate group comparisons.",
     "cadence": "Daily"
   },
   "use_cases": [

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {band, summarize, circuits, groupCsv} from '../web/period-model.mjs';
+import {band, summarize, circuits, groupCsv, earthObjects, findObjects} from '../web/period-model.mjs';
 const rows=[['CA','PAY',2000,90,3],['CA','PAY',2001,120,1],['CA','DEB',0,180,1],['US','DEB',1991,1436,3]];
 test('weighted median and band totals count individual objects once',()=>{
   const all=summarize(rows),group=summarize(rows,{owner:'CA',kind:'PAY'});
@@ -27,4 +27,18 @@ test('grouped CSV names each sample and contains attribution with no personal qu
   assert.match(csv,/A,CA,DEB,,180,1,2026-12-12T01:23:00Z,USSPACECOM/);
   assert.match(csv,/B,US,DEB,1991,1436,3/);
   assert.throws(()=>groupCsv({groups:[['=X','DEB',1991,123,1]]},b,'2026-12-12T01:23:00Z'));
+});
+test('named markers use only valid SATCAT periods for Earth orbit without reported decay',()=>{
+  const base={NORAD_CAT_ID:'20580',OBJECT_NAME:'HST',OBJECT_ID:'1990-037B',PERIOD:'93.96',ORBIT_CENTER:'EA',ORBIT_TYPE:'ORB'};
+  const fragment={...base,NORAD_CAT_ID:'102058',OBJECT_NAME:'TEST DEB',OBJECT_TYPE:'DEB'};
+  const excluded=[{DECAY_DATE:'2025-01-02'},{OPS_STATUS_CODE:'D'},{ORBIT_CENTER:'EL2'},
+    {ORBIT_TYPE:'DOC'},{PERIOD:''},{PERIOD:'Infinity'},{PERIOD:'abc'},{PERIOD:'0'},{PERIOD:'-1'}];
+  const eligible=earthObjects([base,fragment,...excluded.map(mod=>({...base,...mod}))]);
+  assert.deepEqual(eligible,[base,fragment]);
+  assert.deepEqual(findObjects(eligible,'Hubble'),[base]);
+  assert.deepEqual(findObjects(eligible,'20580'),[base]);
+  assert.equal(findObjects(eligible,'1990-037B')[0],base);
+  assert.deepEqual(findObjects(eligible,'test-deb'),[fragment]);
+  assert.deepEqual(findObjects(eligible,'Webb'),[]);
+  assert.equal(circuits(+base.PERIOD,8).toFixed(2),'5.11');
 });

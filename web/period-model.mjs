@@ -1,5 +1,5 @@
 // Bins describe rounded orbital periods. Speed in space and position are not inferred.
-import {OWNERS} from './model.mjs';
+import {OWNERS,clean,familiarId,hasDecay} from './model.mjs';
 
 export const names={...OWNERS, '?':'Unknown',TBD:'To be determined',
  AB:'Arabsat',ABS:'Asia Broadcast Satellite',AC:'AsiaSat',AGO:'Angola',ALG:'Algeria',ARGN:'Argentina',
@@ -54,4 +54,24 @@ export function groupCsv(a,b,edition){
     }
   }
   return output.join('\r\n')+'\r\n';
+}
+
+// Named comparisons use SATCAT periods directly. No individual GP records are used.
+export function earthObjects(rows){
+  return rows.filter(r=>r.ORBIT_CENTER==='EA' && r.ORBIT_TYPE==='ORB' &&
+    !hasDecay(r) && Number.isFinite(+r.PERIOD) && +r.PERIOD>0);
+}
+export function findObjects(rows,value){
+  const q=clean(value);
+  if(!q)return rows;
+  const alias=familiarId(q);
+  const exact=[],others=[];
+  for(const row of rows){
+    if(row.NORAD_CAT_ID===alias||row.NORAD_CAT_ID===q||clean(row.OBJECT_ID)===q||clean(row.OBJECT_NAME)===q){
+      exact.push(row);
+    }else if(clean(row.OBJECT_NAME).includes(q)||clean(row.OBJECT_ID).includes(q)||row.NORAD_CAT_ID.includes(q)){
+      others.push(row);
+    }
+  }
+  return [...exact,...others];
 }

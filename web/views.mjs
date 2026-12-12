@@ -9,7 +9,7 @@ function switchView(){
   $('catalogue').hidden=show;
   $('period-explorer').hidden=!show;
   $('source-link').href=show?'#period-method':'#method';
-  $('edition-credit').textContent='Orbital Census · '+(show?'USSPACECOM via Space-Track.org':'CelesTrak source data');
+  $('edition-credit').textContent='Orbital Census · '+(show && $('named-mode').getAttribute('aria-pressed')!=='true'?'USSPACECOM via Space-Track.org':'CelesTrak source data');
   document.querySelector('.skip').href=show?'#period-title':'#explore';
   document.querySelector('.skip').textContent=show?'Skip to orbit times':'Skip to catalogue';
   document.title=show?'Orbit Times · Orbital Census · CoolCode':initialTitle;

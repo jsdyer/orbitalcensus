@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures. In Orbit times, compare a short orbit with a day-long one, run the clock or compare Canadian and worldwide payloads.
+Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures. Orbit times lets you compare the International Space Station with Nimiq 2 or search for your own pair. Switch to groups to compare the median orbit times of Canadian and worldwide payloads.
 <!-- /coolcode:guide -->
 
 ## How to use it
@@ -25,6 +25,14 @@ The shared URL accepts `?launch=1962-049&with=1965-098`. It opens the latest pub
 The international designator encodes the launch year, launch number within that year and a piece code. Sharing its launch ID establishes a catalogue association. Debris may separate or be recorded later. A capture configured for a subset of owners or types may omit companions. Use the displayed coverage and edition when citing a count.
 
 ## Orbit times
+
+One lap means one trip around Earth. Both markers start at the top for illustration. Their positions and ring sizes convey timing only. To read the number, 5.17 laps means five complete trips and 17% of the next one.
+
+**[Compare named objects](https://coolcode.ca/orbitalcensus/?view=periods&objectA=25544&objectB=27632&hours=8)** starts with A as the International Space Station and B as Canada’s Nimiq 2. Try Hubble and Alouette I, or search locally by name, NORAD number or international designator. Choose Use as A or Use as B. The clock divides elapsed minutes by each object’s saved period in minutes. Shared links retain only the selected catalogue numbers and duration and open the latest published edition. A missing period leaves that marker unavailable.
+
+The named mode reuses the daily CelesTrak SATCAT capture that powers Launch catalogue. It needs no new key, collector or per-visitor upstream request. The [field definitions](https://celestrak.org/satcat/satcat-format.php) identify Earth orbit by `ORBIT_CENTER=EA` and `ORBIT_TYPE=ORB`. A finite positive `PERIOD` is required. A reported decay date or status D excludes a record. These records can include inactive payloads, rocket bodies and debris. Search terms and imported files stay in the tab. The named view always uses the published capture, independent of local imports.
+
+**Compare groups** starts with A as Canadian payloads and B as worldwide payloads including Canada. A marker represents its group’s middle orbit time. No individual is identified by these medians. The two modes use separate sources and can cover different objects.
 
 [How many laps while you sleep?](https://coolcode.ca/orbitalcensus/?view=periods) compares two groups in the saved [U.S. Space Command (USSPACECOM) Space-Track.org GP summary](https://coolcode.ca/orbitalcensus/data/periods.json). Choose the two owner codes, object types, launch-year ranges and period bands independently. Start with Canada vs worldwide. The speed of each timing dial comes from the median period of the selected objects. Play a day in 24 seconds, drag the clock, compare shares by period or download both groups as CSV. The rings show elapsed cycles only. Their distance from the centre has no physical meaning. The share link records the filters and duration and opens the current edition. See [older editions](https://github.com/jsdyer/orbitalcensus/commits/main/web/data/periods.json).
 
