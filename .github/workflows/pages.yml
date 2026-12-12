@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_run:
-    workflows: ["Orbital Census · Refresh catalogue"]
+    workflows: ["Orbital Census · Refresh catalogue", "Orbital Census · Refresh orbit periods"]
     types: [completed]
 permissions:
   contents: read
