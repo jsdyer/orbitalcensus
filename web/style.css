@@ -24,3 +24,11 @@
  #group-output button{width:100%}
 }
 #id-help b{white-space:nowrap}
+
+.radio:not([hidden]){display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1.5rem,4vw,4rem);padding:clamp(1.2rem,4vw,3rem);margin-bottom:2.5rem;border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:6px;background:white;scroll-margin-top:2rem}
+.radio>div{min-width:0}.radio h3{font:normal 1.65rem var(--serif);margin:.45rem 0}
+.radio audio,.radio img{width:100%;display:block;margin:1rem 0}.radio summary{cursor:pointer;font-weight:bold}
+#radio-name{display:block;margin-top:1rem}#radio-credit,#radio-date{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+#radio-credit{border-top:1px solid var(--line);padding-top:1rem}
+#radio-open[hidden],#hear-record[hidden]{display:none}
+@media(max-width:760px){.radio:not([hidden]){grid-template-columns:1fr}}

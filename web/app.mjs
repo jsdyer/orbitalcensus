@@ -1,4 +1,5 @@
 import {cache,json,decode,getReceipt} from './captures.mjs';
+import {startRadio} from './radio.mjs';
 import {findLaunch} from './launches.mjs';
 import {launchGroup,FIELDS,LABELS,TYPES,OPS,ownerLabel,unpack,filterRows,summary,groupCounts,hasDecay,isActive,yearOf,compare,csv} from './model.mjs';
 const $=id=>document.getElementById(id),nf=new Intl.NumberFormat('en-CA');
@@ -20,7 +21,17 @@ function baselineOptions(){const prior=$('baseline').value;$('baseline').replace
 function filters(){return {query:$('query').value,owner:$('owner').value,type:$('type').value,status:$('state').value,yearMin:$('year-min').value,yearMax:$('year-max').value};}
 function bars(target,groups,max){target.replaceChildren();if(!groups.length){target.append(el('p','No matching objects.'));return;}for(const group of groups){const row=el('div',undefined,'bar-row');row.append(el('span',group.name));const track=el('div',undefined,'bar-track'),fill=el('div',undefined,'bar-fill');fill.style.width=(100*group.count/max)+'%';track.append(fill);row.append(track,el('span',nf.format(group.count),'bar-value'));target.append(row);}}
 function renderStats(){const counts=summary(filtered);for(const [id,key]of [['count','objects'],['payload-count','payloads'],['active-count','active'],['decay-count','decayed'],['launch-count','launches']])$(id).textContent=nf.format(counts[key]);const decades=groupCounts(filtered,row=>{const year=yearOf(row);return year===null?'Unknown':Math.floor(year/10)*10+'s';}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));bars($('cohorts'),decades,Math.max(1,...decades.map(g=>g.count)));const types=groupCounts(filtered,'OBJECT_TYPE').map(g=>({...g,name:TYPES[g.name]||g.name}));bars($('types'),types,Math.max(1,...types.map(g=>g.count)));}
-function detail(row){if(!row){
+let radioRecords=new Map();
+function radioLink(id){
+ const a=$('hear-record');
+ a.hidden=!radioRecords.has(String(id));
+ if(!a.hidden)a.href='./?norad='+id+'#radio';
+}
+json('./radio/observations.json').then(records=>{
+ radioRecords=startRadio(records);radioLink(selectedId);
+ $('radio-find').onclick=()=>browseLaunch($('radio-object').value);
+}).catch(()=>{$('radio').hidden=true;});
+function detail(row){radioLink(row?.NORAD_CAT_ID);if(!row){
  selectedId=null;
  $('object-title').textContent='Select an object';
  $('object-subtitle').textContent='No matching catalogue record.';

@@ -1,13 +1,14 @@
 {
   "id": "orbitalcensus",
   "title": "Orbital Census",
-  "description": "Find a satellite’s launch companions or compare how often two named objects or groups circle Earth while you sleep.",
+  "description": "Hear satellite radio signals, find launch companions or compare how many times two objects orbit Earth while you sleep.",
   "category": "field-kit",
   "tags": [
     "satellites",
     "space",
     "catalogue",
     "CelesTrak",
+    "SatNOGS",
     "history",
     "Alouette",
     "RADARSAT",
@@ -26,7 +27,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "CelesTrak SATCAT captures supply launch records and individual orbit times. USSPACECOM via Space-Track.org supplies separate group comparisons.",
+    "detail": "CelesTrak SATCAT captures supply launch records and individual orbit times. USSPACECOM via Space-Track.org supplies separate group comparisons. Five fixed SatNOGS observations include radio excerpts and waterfall plots.",
     "cadence": "Daily"
   },
   "use_cases": [

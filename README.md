@@ -3,7 +3,7 @@
 Explore CelesTrak's satellite catalogue by name, NORAD number, owner, object type and launch cohort. Retain dated source editions and compare catalogue changes without making every visitor query CelesTrak.
 
 <!-- coolcode:guide -->
-Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures. Orbit times lets you compare the International Space Station with Nimiq 2 or search for your own pair. Switch to groups to compare the median orbit times of Canadian and worldwide payloads.
+Try Alouette I and II, Hubble and Webb, or the first ISS module. Choose Browse to inspect the other objects associated with a launch. The catalogue also lets you filter by year, owner and object type or compare dated captures. Orbit times lets you compare the International Space Station with Nimiq 2 or search for your own pair. Switch to groups to compare the median orbit times of Canadian and worldwide payloads. Choose Hear a satellite for a recorded radio sample and its waterfall plot, then find the same object in Satellite Pass.
 <!-- /coolcode:guide -->
 
 ## How to use it
@@ -110,3 +110,27 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Hear a satellite
+
+[Tiangong](https://coolcode.ca/orbitalcensus/?norad=48274#radio) is one of five
+fixed public [SatNOGS observations](https://network.satnogs.org/observations/).
+The [SatNOGS API](https://librespacefoundation.gitlab.io/satnogs/satnogs-network/api.html)
+data, unchanged waterfall PNGs and adapted audio excerpts are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit the
+station and observation on each card. Source Ogg URLs, station names,
+observation IDs, UTC intervals and excerpt offsets are in
+[observations.json](web/radio/observations.json). Files are served locally.
+Open the plot to request the original image. Audio is received radio data and
+can include substantial noise. The source label describes the transmitter.
+
+To reproduce a clip, open the linked source Ogg and use the listed offset
+in seconds. The MP3 is trimmed, levelled, faded and transcoded.
+```sh
+ffmpeg -ss OFFSET -i original.ogg -t 18 -af 'loudnorm=I=-23:TP=-3:LRA=7,afade=t=in:st=0:d=0.15,afade=t=out:st=17.8:d=0.2' -ar 24000 -ac 1 -b:a 64k -map_metadata -1 ID.mp3
+```
+To expand, review an observation returned by
+`https://network.satnogs.org/api/observations/?norad_cat_id=25544&status=good`,
+check both files and station credit, and add the new NORAD ID to Satellite Pass
+only if that object is in the visual orbit feed. The links carry only public
+NORAD numbers. Catalogue refreshes do not change these historical observations.

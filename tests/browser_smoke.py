@@ -25,6 +25,13 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
                 page.locator('#rows tr').first.wait_for(timeout=30000)
                 assert page.locator('#rows tr').count()>0
+                page.select_option('#radio-object','48274')
+                assert page.locator('#radio-pass').get_attribute('href').endswith('/satpasses/?norad=48274')
+                assert page.locator('#radio-clip').get_attribute('src').endswith('15616373.mp3')
+                assert page.locator('#radio-image img').count()==0
+                page.locator('#radio-plot summary').click()
+                page.wait_for_function("document.querySelector('#radio-image img')?.naturalWidth>0")
+                page.locator('#radio-plot summary').click()
                 for first,launch in [('ISS','1998-067'),('RADARSAT-1','2007-061'),('Hubble','2021-130'),('Alouette I','1965-098')]:
                     page.locator(f'[data-first="{first}"]').click()
                     assert launch in page.locator('#group-output').inner_text()
