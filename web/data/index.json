@@ -2,6 +2,19 @@
   "schema": "coolcode.orbitalcensus.v1",
   "captures": [
     {
+      "capturedAt": "2026-12-15T07:39:44Z",
+      "sourceUpdatedAt": "2026-12-15T05:54:22Z",
+      "sourceRecordCount": 71662,
+      "sourceSha256": "457a68b11a3873e48974f3f665ef225e68be6d5847571160f80e54f1f979d88f",
+      "coverage": {
+        "owners": [],
+        "objectTypes": []
+      },
+      "file": "captures/20261215T073944Z-457a68b11a.json.gz",
+      "recordCount": 71662,
+      "bytes": 1570946
+    },
+    {
       "capturedAt": "2026-12-14T01:54:23Z",
       "sourceUpdatedAt": "2026-12-13T20:36:09Z",
       "sourceRecordCount": 71649,
@@ -169,21 +182,8 @@
       "file": "captures/20261203T122354Z-eafb44deeb.json.gz",
       "recordCount": 71514,
       "bytes": 1571355
-    },
-    {
-      "capturedAt": "2026-12-02T07:58:43Z",
-      "sourceUpdatedAt": "2026-12-01T22:35:54Z",
-      "sourceRecordCount": 71478,
-      "sourceSha256": "a969aa05bcf8c28cf1328129cb59171a453e0f96a260c635cf58ac53fb22aeab",
-      "coverage": {
-        "owners": [],
-        "objectTypes": []
-      },
-      "file": "captures/20261202T075843Z-a969aa05bc.json.gz",
-      "recordCount": 71478,
-      "bytes": 1571902
     }
   ],
-  "checkedAt": "2026-12-14T12:25:24Z",
+  "checkedAt": "2026-12-15T07:39:44Z",
   "source": "https://celestrak.org/pub/satcat.csv"
 }
